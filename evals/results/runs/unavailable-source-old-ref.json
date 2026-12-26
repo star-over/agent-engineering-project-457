@@ -1,0 +1,10 @@
+{
+  "mode": "mock",
+  "model": "scripted",
+  "incidentKey": "49f826090fbbb527d9218cc6",
+  "baseSha": "733472026697fbbc50064cd91bf937d1accb7fe9",
+  "stop": "SOURCE_REF_MISMATCH",
+  "durationMs": 4883,
+  "configHash": "8fc39e4692004d2e17ddf985a090066ab3b6d417e720792d50621d2ed9aaaf5d",
+  "inputHash": "610eb7be89d3d062070071ff216778d01974d4892a4d2927252e18088e32f404"
+}

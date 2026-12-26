@@ -30,7 +30,9 @@
           "deployment": {
             "sha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
             "at": "2026-12-26T12:55:00Z"
-          }
+          },
+          "events": "",
+          "requests": "{\"timestamp\": \"2026-12-26T13:10:00Z\", \"path\": \"/api/search\", \"release\": \"f8fd259134bd2a25b5b281cfe7bfd826828c49fd\", \"status\": 200}\n{\"timestamp\": \"2026-12-26T13:11:00Z\", \"path\": \"/api/search\", \"release\": \"f8fd259134bd2a25b5b281cfe7bfd826828c49fd\", \"status\": 200}\n{\"timestamp\": \"2026-12-26T13:12:00Z\", \"path\": \"/api/search\", \"release\": \"f8fd259134bd2a25b5b281cfe7bfd826828c49fd\", \"status\": 200}\n{\"timestamp\": \"2026-12-26T13:13:00Z\", \"path\": \"/api/search\", \"release\": \"f8fd259134bd2a25b5b281cfe7bfd826828c49fd\", \"status\": 200}\n{\"timestamp\": \"2026-12-26T13:14:00Z\", \"path\": \"/api/search\", \"release\": \"f8fd259134bd2a25b5b281cfe7bfd826828c49fd\", \"status\": 200}"
         }
       },
       {

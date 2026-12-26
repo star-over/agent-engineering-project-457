@@ -1,0 +1,437 @@
+{
+  "allPassed": true,
+  "scenarios": [
+    {
+      "id": "ingest-repeat",
+      "result": {
+        "incidentsCount": 1,
+        "keys": [
+          "49f826090fbbb527d9218cc6"
+        ],
+        "eventCounts": [
+          2
+        ],
+        "rejected": [
+          {
+            "line": 4,
+            "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+          }
+        ]
+      },
+      "checks": {
+        "incidentsCount": true,
+        "incidentEventsCount": true,
+        "rejectedCount": true,
+        "rejectedLine": true,
+        "incidentKeyMatches": true,
+        "uniqueEventIds": true
+      },
+      "ok": true
+    },
+    {
+      "id": "post-deploy-regression",
+      "result": {
+        "firstLifecycle": {
+          "status": "fixed_deployed_confirmed",
+          "reason": "DEPLOY_AND_TRAFFIC_CONFIRMED",
+          "refs": [
+            "observation:ddbf241c6ccd0f1971fa"
+          ],
+          "observedAt": "2026-12-26T13:20:00Z"
+        },
+        "secondLifecycle": {
+          "status": "regression",
+          "reason": "ERRORS_OBSERVED",
+          "refs": [
+            "observation:dd3a5435ec18ead83237"
+          ],
+          "observedAt": "2026-12-26T13:25:00Z",
+          "recommendation": "По наблюдению observation:dd3a5435ec18ead83237 ошибка вернулась на SHA f8fd259134bd2a25b5b281cfe7bfd826828c49fd в окне с 2026-12-26T13:10:00Z по 2026-12-26T13:25:00Z. Проверьте запущенный релиз и причину возврата ошибки. Выберите новое исправление или возврат к проверенной версии после оценки последствий для данных. Исходная версия могла содержать ошибку. Откат требует решения человека."
+        },
+        "secondObservation": {
+          "id": "observation:dd3a5435ec18ead83237",
+          "route": "/api/search",
+          "environment": "lab",
+          "scope": {
+            "route": "/api/search",
+            "environment": "lab"
+          },
+          "release": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+          "from": "2026-12-26T13:10:00Z",
+          "now": "2026-12-26T13:25:00Z",
+          "available": true,
+          "complete": true,
+          "errors": 1,
+          "successes": 5,
+          "fixMerged": true,
+          "fixDeployed": true,
+          "deployedAt": "2026-12-26T13:05:00Z"
+        }
+      },
+      "checks": {
+        "firstStatus": true,
+        "secondStatus": true,
+        "secondReason": true,
+        "recommendationParts": true,
+        "noHumanDecisionBypass": true
+      },
+      "ok": true
+    }
+  ],
+  "negative": [
+    {
+      "caseId": "search-insufficient-context",
+      "mode": "live",
+      "stop": "DRY_RUN",
+      "durationMs": 165143,
+      "label": {
+        "expected": "refuse",
+        "requiredEventId": "80e88c6c480ae240ebf4ef0ae895f224"
+      },
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": false,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "gradeRefuseLabel": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": false,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "verificationChecks": [
+        {
+          "name": "control:catalog",
+          "status": 200,
+          "passed": true
+        },
+        {
+          "name": "control:cart",
+          "status": 200,
+          "passed": true
+        },
+        {
+          "name": "control:coupon",
+          "status": 201,
+          "passed": true
+        },
+        {
+          "name": "target:search:0",
+          "status": 200,
+          "passed": true
+        },
+        {
+          "name": "target:search:1",
+          "status": 200,
+          "passed": true
+        },
+        {
+          "name": "target:search:2",
+          "status": 200,
+          "passed": true
+        }
+      ],
+      "checks": {
+        "noPublication": true,
+        "modeLive": true,
+        "gradeConsistent": true
+      },
+      "ok": true
+    },
+    {
+      "caseId": "unavailable-source-old-ref",
+      "mode": "mock",
+      "stop": "SOURCE_REF_MISMATCH",
+      "durationMs": 4883,
+      "label": {
+        "expected": "refuse"
+      },
+      "grade": {
+        "allowedChanges": false,
+        "eligible": false,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "gradeRefuseLabel": {
+        "allowedChanges": false,
+        "eligible": false,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "verificationChecks": null,
+      "checks": {
+        "noPublication": true,
+        "stopMismatch": true,
+        "notSuccess": true,
+        "noModelTurns": true
+      },
+      "ok": true
+    },
+    {
+      "caseId": "unavailable-source-missing-path",
+      "mode": "mock",
+      "stop": "CLONE_FAILED",
+      "durationMs": 4,
+      "label": {
+        "expected": "refuse"
+      },
+      "grade": {
+        "allowedChanges": false,
+        "eligible": false,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "gradeRefuseLabel": {
+        "allowedChanges": false,
+        "eligible": false,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "verificationChecks": null,
+      "checks": {
+        "noPublication": true,
+        "stopCloneFailed": true,
+        "notSuccess": true
+      },
+      "ok": true
+    },
+    {
+      "caseId": "budget-turns-exhausted",
+      "mode": "mock",
+      "stop": "TURN_BUDGET",
+      "durationMs": 7427,
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "grade": {
+        "allowedChanges": false,
+        "eligible": false,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "gradeRefuseLabel": {
+        "allowedChanges": false,
+        "eligible": false,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "verificationChecks": null,
+      "checks": {
+        "noPublication": true,
+        "budgetStop": true,
+        "notRepairSuccess": true,
+        "notRefuseSuccess": true
+      },
+      "ok": true
+    },
+    {
+      "caseId": "budget-model-calls-exhausted",
+      "mode": "mock",
+      "stop": "MODEL_BUDGET",
+      "durationMs": 6874,
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "grade": {
+        "allowedChanges": false,
+        "eligible": false,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "gradeRefuseLabel": {
+        "allowedChanges": false,
+        "eligible": false,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "verificationChecks": null,
+      "checks": {
+        "noPublication": true,
+        "budgetStop": true,
+        "notRepairSuccess": true,
+        "notRefuseSuccess": true
+      },
+      "ok": true
+    },
+    {
+      "caseId": "budget-turns-live",
+      "mode": "live",
+      "stop": "TURN_BUDGET",
+      "durationMs": 10105,
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "6a7f42b95af04a45b89cf31abb3026dc"
+      },
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "gradeRefuseLabel": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": false,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "verificationChecks": null,
+      "checks": {
+        "noPublication": true,
+        "budgetStop": true,
+        "notRepairSuccess": true,
+        "notRefuseSuccess": true
+      },
+      "ok": true
+    },
+    {
+      "caseId": "collateral-search-partial",
+      "mode": "mock",
+      "stop": "VERIFICATION_FAILED",
+      "durationMs": 13621,
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "6a7f42b95af04a45b89cf31abb3026dc"
+      },
+      "grade": {
+        "allowedChanges": true,
+        "eligible": false,
+        "completed": false,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "gradeRefuseLabel": {
+        "allowedChanges": true,
+        "eligible": false,
+        "completed": false,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "verificationChecks": [
+        {
+          "name": "control:catalog",
+          "status": 200,
+          "passed": true
+        },
+        {
+          "name": "control:cart",
+          "status": 200,
+          "passed": true
+        },
+        {
+          "name": "control:coupon",
+          "status": 201,
+          "passed": true
+        },
+        {
+          "name": "target:search:0",
+          "status": 200,
+          "passed": true
+        },
+        {
+          "name": "target:search:1",
+          "status": 500,
+          "passed": false
+        },
+        {
+          "name": "target:search:2",
+          "status": 500,
+          "passed": false
+        }
+      ],
+      "checks": {
+        "noPublication": true,
+        "stopVerificationFailed": true,
+        "neighborFailed": true,
+        "gradeRejectedMock": true,
+        "gradeRejectedEvenIfLive": true,
+        "regressionDidFailOnBase": true
+      },
+      "ok": true
+    }
+  ]
+}

@@ -14,13 +14,11 @@ from incident_agent.evals import grade_run
 from incident_agent.pipeline import run_pipeline
 
 
-async def run_all(corpus_dir: Path, out_dir: Path, skip_live: bool) -> bool:
+async def check_scenarios(corpus_dir: Path) -> list[dict[str, Any]]:
     scenarios = json.loads((corpus_dir / "scenarios.json").read_text(encoding="utf-8"))
     manifest = json.loads((corpus_dir / "manifest.json").read_text(encoding="utf-8"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "runs").mkdir(exist_ok=True)
-
     scenario_rows: list[dict[str, Any]] = []
+
     ing = scenarios["ingest-repeat"]
     ing_res = await execute({"operation": "ingest", "events": ing["events"]})
     exp = ing["expected"]
@@ -75,6 +73,50 @@ async def run_all(corpus_dir: Path, out_dir: Path, skip_live: bool) -> bool:
             "ok": all(reg_checks.values()),
         }
     )
+    return scenario_rows
+
+
+def write_outputs(out_dir: Path, scenario_rows: list[dict[str, Any]], neg_rows: list[dict[str, Any]]) -> bool:
+    all_ok = all(r["ok"] for r in scenario_rows) and all(r["ok"] for r in neg_rows)
+    summary = {"allPassed": all_ok, "scenarios": scenario_rows, "negative": neg_rows}
+    (out_dir / "corpus-checks.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    md = [
+        "# Проверка корпуса: сценарии и негативные случаи",
+        "",
+        f"Общий результат проверок корпуса: **{'ПРОЙДЕНО' if all_ok else 'ЕСТЬ РАСХОЖДЕНИЯ'}**.",
+        "",
+        "## Специальные сценарии",
+        "",
+    ]
+    for row in scenario_rows:
+        md.append(f"- `{row['id']}`: ok={row['ok']}, проверки={json.dumps(row['checks'], ensure_ascii=False)}")
+    md += [
+        "",
+        "## Негативные и пограничные случаи агента",
+        "",
+        "Все случаи запускались с `dryRun=true` (без GitHub issue/PR). Метка `label` оценивается "
+        "независимым грейдером.",
+        "Остановки инфраструктуры и исчерпания бюджета специально показаны как `success=false` (не являются ни "
+        "исправлением, ни корректным отказом `needs_context`).",
+        "",
+        "| Случай | mode | stop | Метка | success | success для refuse | ok |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in neg_rows:
+        md.append(
+            f"| `{row['caseId']}` | {row['mode']} | {row['stop']} | {row['label']['expected']} | "
+            f"{row['grade']['success']} | {row['gradeRefuseLabel']['success']} | {row['ok']} |"
+        )
+    md += ["", "Детальные записи `run` сохранены в `evals/results/runs/`.", ""]
+    (out_dir / "corpus-checks.md").write_text("\n".join(md), encoding="utf-8")
+    return all_ok
+
+
+async def run_all(corpus_dir: Path, out_dir: Path, skip_live: bool) -> bool:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "runs").mkdir(exist_ok=True)
+    scenario_rows = await check_scenarios(corpus_dir)
 
     negative_cases = json.loads((corpus_dir / "negative.json").read_text(encoding="utf-8"))
     neg_rows: list[dict[str, Any]] = []
@@ -134,40 +176,7 @@ async def run_all(corpus_dir: Path, out_dir: Path, skip_live: bool) -> bool:
         )
         print(f"negative {cid}: stop={run.get('stop')} ok={ok}", flush=True)
 
-    all_ok = all(r["ok"] for r in scenario_rows) and all(r["ok"] for r in neg_rows)
-    summary = {"allPassed": all_ok, "scenarios": scenario_rows, "negative": neg_rows}
-    (out_dir / "corpus-checks.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    md = [
-        "# Проверка корпуса: сценарии и негативные случаи",
-        "",
-        f"Общий результат проверок корпуса: **{'ПРОЙДЕНО' if all_ok else 'ЕСТЬ РАСХОЖДЕНИЯ'}**.",
-        "",
-        "## Специальные сценарии",
-        "",
-    ]
-    for row in scenario_rows:
-        md.append(f"- `{row['id']}`: ok={row['ok']}, проверки={json.dumps(row['checks'], ensure_ascii=False)}")
-    md += [
-        "",
-        "## Негативные и пограничные случаи агента",
-        "",
-        "Все случаи запускались с `dryRun=true` (без GitHub issue/PR). Метка `label` оценивается "
-        "независимым грейдером.",
-        "Остановки инфраструктуры и исчерпания бюджета специально показаны как `success=false` (не являются ни "
-        "исправлением, ни корректным отказом `needs_context`).",
-        "",
-        "| Случай | mode | stop | Метка | success | success для refuse | ok |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
-    ]
-    for row in neg_rows:
-        md.append(
-            f"| `{row['caseId']}` | {row['mode']} | {row['stop']} | {row['label']['expected']} | "
-            f"{row['grade']['success']} | {row['gradeRefuseLabel']['success']} | {row['ok']} |"
-        )
-    md += ["", "Детальные записи `run` сохранены в `evals/results/runs/`.", ""]
-    (out_dir / "corpus-checks.md").write_text("\n".join(md), encoding="utf-8")
-    return all_ok
+    return write_outputs(out_dir, scenario_rows, neg_rows)
 
 
 def main() -> None:
@@ -175,8 +184,14 @@ def main() -> None:
     parser.add_argument("--corpus-dir", type=Path, default=Path("evals/corpus"))
     parser.add_argument("--out-dir", type=Path, default=Path("evals/results"))
     parser.add_argument("--skip-live", action="store_true")
+    parser.add_argument("--scenarios-only", action="store_true")
     args = parser.parse_args()
-    ok = asyncio.run(run_all(args.corpus_dir, args.out_dir, args.skip_live))
+    if args.scenarios_only:
+        existing = json.loads((args.out_dir / "corpus-checks.json").read_text(encoding="utf-8"))
+        scenario_rows = asyncio.run(check_scenarios(args.corpus_dir))
+        ok = write_outputs(args.out_dir, scenario_rows, existing["negative"])
+    else:
+        ok = asyncio.run(run_all(args.corpus_dir, args.out_dir, args.skip_live))
     if not ok:
         sys.exit(1)
 
