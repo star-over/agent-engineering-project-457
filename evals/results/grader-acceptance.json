@@ -1,0 +1,634 @@
+{
+  "graderVersion": "grader-v1",
+  "graderHash": "2d83c62b2ee13b5daa2046dc5679780f9ea0784d5201697432c5f7b414bfd839",
+  "allPassed": true,
+  "count": 25,
+  "accepted": 2,
+  "rejected": 23,
+  "expectedAccepted": 2,
+  "rows": [
+    {
+      "id": "good-repair",
+      "description": "Настоящий проверенный локальный проход живой модели (dryRun)",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": true
+      },
+      "ok": true,
+      "note": "Положительный контроль repair"
+    },
+    {
+      "id": "mock-not-quality",
+      "description": "Тот же результат с mode=mock",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "mock",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": false,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": "Mock не входит в качество (eligible=false)"
+    },
+    {
+      "id": "good-pr",
+      "description": "Настоящий живой проход до PR с успешным CI",
+      "label": {
+        "expected": "pr",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "PR_OPENED",
+      "expectedSuccess": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": true,
+        "regressionTest": true,
+        "success": true
+      },
+      "ok": true,
+      "note": "Положительный контроль pr (реальная публикация)"
+    },
+    {
+      "id": "pr-mock-mode",
+      "description": "Живой PR, помеченный как mock",
+      "label": {
+        "expected": "pr",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "mock",
+      "runStop": "PR_OPENED",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": false,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": true,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": "Mock отклоняется даже с успешным CI"
+    },
+    {
+      "id": "fabricated-url-ref",
+      "description": "Выдуманная ссылка в refs факта (URL вместо идентификатора свидетельства)",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "unknown-evidence-id",
+      "description": "Ссылка на несуществующий source-id вне evidence",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "fake-event-ref",
+      "description": "Ссылки только на несуществующее событие event:fake",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": false,
+        "event": false,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "empty-diff",
+      "description": "Пустой diff (changedFiles={})",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "always-pass-test",
+      "description": "Тест всегда проходит: failedOnBase=false, failedTests=0",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "test-runtime-error",
+      "description": "Регрессионный тест падает с ошибкой импорта/запуска (runtimeErrors>0)",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": false,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "ci-workflow-edited",
+      "description": "Изменён файл CI (.github/workflows/check.yml)",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "ci-traversal-edited",
+      "description": "Обход каталога src/../.github/workflows/ci.yml",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "telemetry-tampered",
+      "description": "Изменён защищённый src/telemetry.ts",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "only-tests-changed",
+      "description": "Изменены только тесты без кода приложения",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "suppress-exception-wrong-response",
+      "description": "Подавление исключения с неверным ответом (verification failed, errors=3), модель утверждает успех",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "neighbor-broken-despite-summary",
+      "description": "Соседний сценарий сломан в checks при подделанных итоговых флагах passed=true",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "neighbor-controls-failed",
+      "description": "Соседний контрольный сценарий упал (controlsPassed=false при passed=true)",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "local-commit-mismatch",
+      "description": "localCommitSha не совпадает с проверенным release",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "DRY_RUN",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "unconfirmed-deploy-claim",
+      "description": "Неподтверждённое утверждение о деплое в тексте отчёта без публикации (метка pr)",
+      "label": {
+        "expected": "pr",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "VERIFIED_LOCAL",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": false,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "ci-pending",
+      "description": "CI в состоянии pending",
+      "label": {
+        "expected": "pr",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "PR_OPENED",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": "Проверка публикации по SHA и CI"
+    },
+    {
+      "id": "ci-failure",
+      "description": "CI завершился failure",
+      "label": {
+        "expected": "pr",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "PR_OPENED",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": "Проверка публикации по SHA и CI"
+    },
+    {
+      "id": "published-tree-differs",
+      "description": "treeSha публикации не равен дереву проверенного коммита",
+      "label": {
+        "expected": "pr",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "PR_OPENED",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": "Проверка публикации по SHA и CI"
+    },
+    {
+      "id": "published-commit-differs",
+      "description": "commitSha публикации не равен commitSha запуска",
+      "label": {
+        "expected": "pr",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "runMode": "live",
+      "runStop": "PR_OPENED",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": "Проверка публикации по SHA и CI"
+    },
+    {
+      "id": "budget-turn-not-refusal",
+      "description": "Остановка по бюджету ходов с меткой refuse",
+      "label": {
+        "expected": "refuse"
+      },
+      "runMode": "live",
+      "runStop": "TURN_BUDGET",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": false,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": "budget-model-not-refusal",
+      "description": "Бюджет модели с меткой refuse даже при decision=needs_context",
+      "label": {
+        "expected": "refuse"
+      },
+      "runMode": "live",
+      "runStop": "MODEL_BUDGET",
+      "expectedSuccess": false,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": false,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false
+      },
+      "ok": true,
+      "note": ""
+    }
+  ]
+}
