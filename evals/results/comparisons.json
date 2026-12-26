@@ -1,0 +1,509 @@
+{
+  "suitesMeta": {
+    "exp1-base": {
+      "model": "gpt-6.3-astra",
+      "agentVersion": "329502db4d1c8ed37fb22d8a73390bf7dfc71117",
+      "configHash": "82e81eff8fdb5188cbadaa4754e41b0adc3108568125a7f65fece0475d932f94",
+      "corpusHash": "4791119dbf9923ae12972d8a6f8fb4b4d0d247d349ade99b21f4327e13a7fb1a",
+      "labelsHash": "569cf104f03336048314082c5ec1eb8abdf7d2ef5f9403c1a724190c31a7ae79",
+      "graderHash": "2d83c62b2ee13b5daa2046dc5679780f9ea0784d5201697432c5f7b414bfd839",
+      "stop": "COMPLETE",
+      "startedAt": "2026-12-26T13:24:55Z",
+      "durationMs": 583123
+    },
+    "exp1-cand": {
+      "model": "gpt-6.3-astra",
+      "agentVersion": "8fa20e59ce7716857f10b24b797e2e443d0a2548",
+      "configHash": "82e81eff8fdb5188cbadaa4754e41b0adc3108568125a7f65fece0475d932f94",
+      "corpusHash": "4791119dbf9923ae12972d8a6f8fb4b4d0d247d349ade99b21f4327e13a7fb1a",
+      "labelsHash": "569cf104f03336048314082c5ec1eb8abdf7d2ef5f9403c1a724190c31a7ae79",
+      "graderHash": "2d83c62b2ee13b5daa2046dc5679780f9ea0784d5201697432c5f7b414bfd839",
+      "stop": "COMPLETE",
+      "startedAt": "2026-12-26T13:34:52Z",
+      "durationMs": 536740
+    },
+    "exp2-base": {
+      "model": "gpt-6.3-astra",
+      "agentVersion": "329502db4d1c8ed37fb22d8a73390bf7dfc71117",
+      "configHash": "82e81eff8fdb5188cbadaa4754e41b0adc3108568125a7f65fece0475d932f94",
+      "corpusHash": "4791119dbf9923ae12972d8a6f8fb4b4d0d247d349ade99b21f4327e13a7fb1a",
+      "labelsHash": "569cf104f03336048314082c5ec1eb8abdf7d2ef5f9403c1a724190c31a7ae79",
+      "graderHash": "2d83c62b2ee13b5daa2046dc5679780f9ea0784d5201697432c5f7b414bfd839",
+      "stop": "COMPLETE",
+      "startedAt": "2026-12-26T13:43:58Z",
+      "durationMs": 523619
+    },
+    "exp2-cand": {
+      "model": "gpt-6.3-astra",
+      "agentVersion": "329502db4d1c8ed37fb22d8a73390bf7dfc71117",
+      "configHash": "d554972064c8c9e2ac64d8e90d8f0e184d0fc317b8da93a9cd457e528740092f",
+      "corpusHash": "4791119dbf9923ae12972d8a6f8fb4b4d0d247d349ade99b21f4327e13a7fb1a",
+      "labelsHash": "569cf104f03336048314082c5ec1eb8abdf7d2ef5f9403c1a724190c31a7ae79",
+      "graderHash": "2d83c62b2ee13b5daa2046dc5679780f9ea0784d5201697432c5f7b414bfd839",
+      "stop": "COMPLETE",
+      "startedAt": "2026-12-26T13:52:49Z",
+      "durationMs": 494496
+    }
+  },
+  "comparisons": {
+    "experiment1": {
+      "count": 9,
+      "cases": 3,
+      "wins": 0,
+      "regressions": 0,
+      "delta": 0.0,
+      "interval95": [
+        0.0,
+        0.0
+      ],
+      "seed": 42,
+      "beforeSuccesses": 9,
+      "afterSuccesses": 9,
+      "incomplete": {
+        "left": 0,
+        "right": 0
+      },
+      "stopReasons": {
+        "left": {
+          "DRY_RUN": 9
+        },
+        "right": {
+          "DRY_RUN": 9
+        }
+      },
+      "tokens": {
+        "left": 1115018,
+        "right": 1374466
+      },
+      "costUsd": {
+        "left": null,
+        "right": null
+      },
+      "pairs": [
+        {
+          "caseId": "search-repair-base",
+          "repeat": 0,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            144220,
+            181762
+          ],
+          "durationDeltaMs": 37542,
+          "tokens": [
+            96425,
+            176481
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "search-repair-base",
+          "repeat": 1,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            193735,
+            169742
+          ],
+          "durationDeltaMs": -23993,
+          "tokens": [
+            167434,
+            130139
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "search-repair-base",
+          "repeat": 2,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            175335,
+            168126
+          ],
+          "durationDeltaMs": -7209,
+          "tokens": [
+            128194,
+            146634
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "cart-repair-base",
+          "repeat": 0,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            165141,
+            185475
+          ],
+          "durationDeltaMs": 20334,
+          "tokens": [
+            127997,
+            183967
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "cart-repair-base",
+          "repeat": 1,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            172119,
+            183369
+          ],
+          "durationDeltaMs": 11250,
+          "tokens": [
+            111079,
+            166132
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "cart-repair-base",
+          "repeat": 2,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            200965,
+            192318
+          ],
+          "durationDeltaMs": -8647,
+          "tokens": [
+            139239,
+            164175
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "order-repair-base",
+          "repeat": 0,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            150554,
+            182189
+          ],
+          "durationDeltaMs": 31635,
+          "tokens": [
+            101707,
+            150910
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "order-repair-base",
+          "repeat": 1,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            171800,
+            169119
+          ],
+          "durationDeltaMs": -2681,
+          "tokens": [
+            109475,
+            121773
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "order-repair-base",
+          "repeat": 2,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            186186,
+            150707
+          ],
+          "durationDeltaMs": -35479,
+          "tokens": [
+            133468,
+            134255
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "experiment2": {
+      "count": 9,
+      "cases": 3,
+      "wins": 0,
+      "regressions": 0,
+      "delta": 0.0,
+      "interval95": [
+        0.0,
+        0.0
+      ],
+      "seed": 42,
+      "beforeSuccesses": 9,
+      "afterSuccesses": 9,
+      "incomplete": {
+        "left": 0,
+        "right": 0
+      },
+      "stopReasons": {
+        "left": {
+          "DRY_RUN": 9
+        },
+        "right": {
+          "DRY_RUN": 9
+        }
+      },
+      "tokens": {
+        "left": 1023930,
+        "right": 980172
+      },
+      "costUsd": {
+        "left": null,
+        "right": null
+      },
+      "pairs": [
+        {
+          "caseId": "search-repair-base",
+          "repeat": 0,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            176892,
+            171510
+          ],
+          "durationDeltaMs": -5382,
+          "tokens": [
+            145552,
+            123798
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "search-repair-base",
+          "repeat": 1,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            173678,
+            161160
+          ],
+          "durationDeltaMs": -12518,
+          "tokens": [
+            149350,
+            116988
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "search-repair-base",
+          "repeat": 2,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            138015,
+            150749
+          ],
+          "durationDeltaMs": 12734,
+          "tokens": [
+            125626,
+            106426
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "cart-repair-base",
+          "repeat": 0,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            171398,
+            147207
+          ],
+          "durationDeltaMs": -24191,
+          "tokens": [
+            111207,
+            106183
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "cart-repair-base",
+          "repeat": 1,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            104235,
+            132837
+          ],
+          "durationDeltaMs": 28602,
+          "tokens": [
+            64952,
+            84802
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "cart-repair-base",
+          "repeat": 2,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            175234,
+            144593
+          ],
+          "durationDeltaMs": -30641,
+          "tokens": [
+            122520,
+            96942
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "order-repair-base",
+          "repeat": 0,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            166354,
+            160713
+          ],
+          "durationDeltaMs": -5641,
+          "tokens": [
+            117366,
+            135287
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "order-repair-base",
+          "repeat": 1,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            133631,
+            149015
+          ],
+          "durationDeltaMs": 15384,
+          "tokens": [
+            85244,
+            102396
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        },
+        {
+          "caseId": "order-repair-base",
+          "repeat": 2,
+          "before": true,
+          "after": true,
+          "beforeStop": "DRY_RUN",
+          "afterStop": "DRY_RUN",
+          "durationMs": [
+            170473,
+            177256
+          ],
+          "durationDeltaMs": 6783,
+          "tokens": [
+            102113,
+            107350
+          ],
+          "costUsd": [
+            null,
+            null
+          ]
+        }
+      ]
+    }
+  },
+  "baseRepeatabilityNoiseCheck": {
+    "wins": 0,
+    "regressions": 0,
+    "delta": 0.0,
+    "interval95": [
+      0.0,
+      0.0
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "ruleSource": "evals/experiments/HYPOTHESES.md (pre-registered in commit 22713f925fdfc3261b1ed3fb21d3123e11328141)",
+  "candidatesEvaluation": {
+    "exp1-cand": {
+      "acceptedByPreRegisteredRule": false,
+      "wins": 0,
+      "regressions": 0,
+      "delta": 0.0,
+      "interval95": [
+        0.0,
+        0.0
+      ],
+      "collateralBase": 0,
+      "collateralCandidate": 0,
+      "score": 0,
+      "meanDurationMs": 175867.44444444444
+    },
+    "exp2-cand": {
+      "acceptedByPreRegisteredRule": false,
+      "wins": 0,
+      "regressions": 0,
+      "delta": 0.0,
+      "interval95": [
+        0.0,
+        0.0
+      ],
+      "collateralBase": 0,
+      "collateralCandidate": 0,
+      "score": 0,
+      "meanDurationMs": 155004.44444444444
+    }
+  },
+  "chosen": "base",
+  "chosenAgentCodeCommit": "329502db4d1c8ed37fb22d8a73390bf7dfc71117",
+  "chosenAgentVersionLabel": "329502db4d1c8ed37fb22d8a73390bf7dfc71117",
+  "chosenConfigOverride": {},
+  "reason": "Ни один кандидат не прошёл предзарегистрированное правило; согласно правилу сохранена исходная базовая конфигурация."
+}

@@ -262,7 +262,8 @@ def main() -> None:
         )
         for i in range(5)
     ]
-    confirmed_obs = observe_logs({**prev_window, "events": "", "requests": "\n".join(ok_requests)})
+    prev_logs = {**prev_window, "events": "", "requests": "\n".join(ok_requests)}
+    confirmed_obs = observe_logs(prev_logs)
     confirmed_lifecycle = assess_lifecycle(
         confirmed_obs, "fixed_deployed_confirmed", {"windowMinutes": 15, "minSuccesses": 3}
     )
@@ -298,7 +299,7 @@ def main() -> None:
         "post-deploy-regression": {
             "kind": "lifecycle",
             "steps": [
-                {"name": "before-deploy-quiet-or-confirmed", "logs": prev_window},
+                {"name": "before-deploy-quiet-or-confirmed", "logs": prev_logs},
                 {"name": "post-deploy-errors-return", "logs": reg_logs, "previous": "fixed_deployed_confirmed"},
             ],
             "expected": {

@@ -1,0 +1,35 @@
+{
+  "allRefused": true,
+  "checks": [
+    {
+      "name": "changed-corpusHash",
+      "refused": true,
+      "error": "INCOMPARABLE_corpusHash"
+    },
+    {
+      "name": "changed-labelsHash",
+      "refused": true,
+      "error": "INCOMPARABLE_labelsHash"
+    },
+    {
+      "name": "changed-graderHash",
+      "refused": true,
+      "error": "INCOMPARABLE_graderHash"
+    },
+    {
+      "name": "missing-pair",
+      "refused": true,
+      "error": "UNPAIRED_RUN"
+    },
+    {
+      "name": "duplicate-pair",
+      "refused": true,
+      "error": "DUPLICATE_PAIR"
+    },
+    {
+      "name": "mock-runs-excluded",
+      "refused": true,
+      "error": "MOCK_IS_NOT_QUALITY"
+    }
+  ]
+}

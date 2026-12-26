@@ -44,7 +44,10 @@ def main() -> None:
     negative_checks: list[dict[str, Any]] = []
 
     def expect_refused(name: str, left: dict[str, Any], right: dict[str, Any]) -> None:
-        res = asyncio.run(execute({"operation": "compare", "left": left, "right": right}))
+        try:
+            res = asyncio.run(execute({"operation": "compare", "left": left, "right": right}))
+        except ValueError as error:
+            res = {"error": str(error)}
         negative_checks.append({"name": name, "refused": bool(res.get("error")), "error": res.get("error")})
 
     for key in ("corpusHash", "labelsHash", "graderHash"):
@@ -197,6 +200,7 @@ def main() -> None:
         "- В каждом сравнении 3 разных случая (по одному на семейство ошибок) и по 3 зависимых повтора на случай (9 пар). Повторы одного случая не являются независимыми наблюдениями, поэтому bootstrap выполняется кластерно по `caseId`.",
         "- Всего 3 кластера — интервал 95% очень широкий; полученные значения описывают только эти три случая на этой модели и не доказывают общий эффект на новых инцидентах.",
         "- Локальный `dryRun` измеряет качество локального исправления (`expected=repair`); полный живой проход до issue/PR/CI проверен отдельно на базовой версии (см. `reports/baseline.md` и ссылки на PR/CI).",
+        "- Вырожденный интервал `[0.0, 0.0]` здесь означает, что во всех наблюдаемых парах исходы одинаковы (при пересэмплировании разность всегда 0), а не то, что истинная дисперсия эффекта равна нулю. Непарные доверительные пределы на такой выборке тоже широки.",
         "",
     ]
     if args.decision_file:
