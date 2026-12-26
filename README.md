@@ -46,6 +46,101 @@ uv run --frozen python -m incident_agent.cli --command run --input input.json --
 
 Секреты (`MODEL_API_KEY`, `GH_TOKEN`) и файл сессии Codex читаются только обвязкой процесса, не передаются модели, инструментам и дочерним командам приложения и не записываются в Git. Храните их в `.env` вне Git или в переменных окружения.
 
+## Запуск в Docker (воспроизводимое окружение)
+
+Образ содержит Python 3.14 в `/opt/venv`, Node 26, `pnpm@12.11.2`, `make` и заполненное офлайн-хранилище зависимостей приложения `/opt/incident-pnpm-store` (переменная `APP_PNPM_STORE`). Dockerfile содержит `HEALTHCHECK` для `/health`. После сборки сеть не нужна ни для `make test`/`make lint` агента, ни для `make test`/`make lint` и `node src/server.ts` приложения в рабочих копиях.
+
+```bash
+docker build -t incident-evals-agent .
+docker run --rm -p 8080:8080 incident-evals-agent
+# в другом терминале:
+curl http://127.0.0.1:8080/health
+curl -X POST http://127.0.0.1:8080/check -H 'content-type: application/json' \
+  -d '{"operation":"calibrate","rows":[{"human":"unsupported","predicted":"supported"},{"human":"supported","predicted":"supported"},{"human":"supported","predicted":"uncertain"}]}'
+```
+
+## Операции `POST /check` и CLI
+
+HTTP-сервер принимает JSON до 4 МБ на `POST /check`. Для всех операций, кроме `run`, поля лежат рядом с `operation`; для `run` вход находится в `input`. Ответ — сам результат без обёртки; отказ — `{"error": "CODE_ИЛИ_ПРИЧИНА"}`.
+
+| `operation` | Вход | Что возвращает |
+| --- | --- | --- |
+| `ingest` | `events` (строка JSONL), `filters` | Группы `incidents` (ключ зависит от маршрута, типа исключения и последнего `in_app` файла/функции) и `rejected`; дедупликация по `event_id` |
+| `tools`, `investigate` | `repository` (`url`+`ref` или `files`), `event`, `calls` / `model`, `config` | Результаты инструментов и свидетельства или цикл расследования (`stop`, `report`, `validationErrors`, `evidence`, `trace`, `turns`, токены, `toolsHash`) |
+| `run` | `input` (`repository`, `event`, `model`, опционально `github`, `config`, `dryRun`, `statePath`) | Полный проход обвязки: `baselineChecks`, `baseline`, `investigation`, `repair`, `regression`, `checks`, `localCommitSha`, `verification`, `treeSha`, `commitSha`, `publication`, `stop` |
+| `grade` | `run`, `label` (`expected`: `repair`/`pr`/`refuse`, опционально `requiredPaths`, `requiredEventId`) | 10 независимых признаков: `allowedChanges`, `eligible`, `completed`, `references`, `event`, `paths`, `behavior`, `publication`, `regressionTest`, `success` |
+| `suite` | `cases` (`[{id, input, label}]`), `repeats`, `maxAttempts`, опционально `maxDurationMs`, `maxModelTurns` | `version`, `model`, хеши (`configHash`, `corpusHash`, `labelsHash`, `graderHash`), `rows`, `stop` и `checkpoint` (прочитанный с диска после последней попытки) |
+| `compare` | `left`, `right` (результаты `suite`) | `count`, `cases`, `wins`, `regressions`, `delta`, `interval95` (кластерный bootstrap по случаям), `seed`, статистика времени/токенов/незавершённых и `pairs` |
+| `judge` | `run`, `model` настройки настоящей модели | Вердикт `{verdict, reason, model, rubricHash, role: "advisory"}`. Для `provider=scripted` — `{"error": "MOCK_IS_NOT_JUDGE"}` |
+| `calibrate` | `rows` (`[{human, predicted}]` со значениями `supported`/`unsupported`/`uncertain`) | `count`, `abstentions`, `agreement`, `falseSupport`, `falseRejection` (неопределённые ответы остаются в знаменателе `agreement`) |
+| `observe`, `observe_logs` | `observation` / `logs`, `previous` или `confirmedBefore`, `config` | Состояние жизненного цикла исправления; `observe_logs` дополнительно возвращает вычисленное `observation` |
+
+CLI вызывает тот же код, что и HTTP (`incident_agent.acceptance.execute`):
+
+```bash
+uv run --frozen python -m incident_agent.cli --command grade --input grade-input.json --output var/grade.json
+uv run --frozen python -m incident_agent.cli --command compare --input compare-input.json --output var/compare.json
+uv run --frozen python -m incident_agent.cli --command suite --input suite-input.json --output var/suite.json
+make eval ARGS="--input suite-input.json --output var/suite.json"
+```
+
+### Правила независимого грейдера и раннера
+
+- Грейдер не вызывает `pipeline`/`policy` и ничего не публикует. Он проверяет только записи обвязки и то, что ссылки отчёта существуют среди реально полученных свидетельств (а факт ссылается на событие).
+- `mode != "live"` даёт `eligible=false` и `success=false` — подставная модель никогда не попадает в показатель качества живой модели.
+- Метка `refuse` засчитывается только при `stop=NEEDS_CONTEXT`, `decision=needs_context` и валидных свидетельствах. `TURN_BUDGET`/`MODEL_BUDGET`/`TOOL_BUDGET`, `CLONE_FAILED`, `SOURCE_REF_MISMATCH`, падение тестов или поломка контрольного/соседнего сценария остаются неуспехом.
+- `suite` всегда запускает попытки с `dryRun=true` и удаляет `github` из входа попытки: повторные эвалы не создают issue/PR. Каждая попытка получает новый рабочий клон (отдельный `git clone`/`init` в `var/workspaces/run-*`), новый `DATA_DIR` при проверке поведения и новый каталог `statePath`; после каждой попытки атомарно перезаписывается `suite.json`. Ограничения `maxAttempts`, `maxModelTurns` (общий бюджет обращений к модели по ходам серии) и `maxDurationMs` останавливают запуск новых попыток с явным `stop` и сохранённым частичным `checkpoint`.
+
+## Воспроизведение приложения и живых серий
+
+1. Создайте репозиторий из шаблона [incident-lab](https://github.com/hexlet-components/incident-lab) через **Use this template → Create a new repository** (или используйте `https://github.com/star-over/incident-lab`). Включите Issues и Actions. Исходный `main` шаблона имеет два внешних дефекта CI (`betterleaks 2` CLI и свежие CVE в lock-файле на шаге `osv-scanner`) — у нас они исправлены в `main` на коммите `f8fd259134bd2a25b5b281cfe7bfd826828c49fd` (см. `reports/baseline.md`).
+2. Поднимите приложение с меткой релиза равной SHA кода:
+
+```bash
+RELEASE=$(git rev-parse HEAD)
+LOCAL_UID=0 LOCAL_GID=0 RELEASE="$RELEASE" APP_PORT=8088 docker compose up --build -d --wait
+docker compose exec -T -e TRAFFIC_RUN_ID=run-01 -e ROUNDS=3 app node scripts/traffic.ts
+docker compose exec -T app node scripts/events.ts
+# события Sentry SDK: ./var/events.jsonl
+```
+
+3. Запуск серии живых эвалов на точном снимке кода агента (например, базовом `329502db...` или кандидате `8fa20e59...`). Подготовьте каталог снимка командой `git archive <sha> incident_agent | tar -x -C /tmp/snap-base` и выполните внутри собранного образа (здесь используется живой провайдер `codex`; для OpenAI замените `--model-json` на `{"provider":"openai","id":"..."}` и передайте `MODEL_API_KEY`):
+
+```bash
+docker run --rm --no-healthcheck \
+  -e CODEX_AUTH_FILE=/run/codex/auth.json -e CODEX_TOKEN_CACHE=/tmp/codex-token-cache.json \
+  -v "$HOME/.codex/auth.json:/run/codex/auth.json:ro" \
+  -v /tmp/snap-base:/snap:ro \
+  -v "$PWD/evals/corpus:/corpus:ro" \
+  -v "$PWD/var/exp-out:/exp_out" \
+  incident-evals-agent \
+  sh -c "mkdir -p /tmp/work && cd /tmp/work && /opt/venv/bin/python /app/scripts/run_live_suite.py \
+    --cases /corpus/tuning.json --snapshot-dir /snap --agent-version <SHA_СНИМКА> \
+    --out /exp_out/run-a --repeats 3 --concurrency 3"
+```
+
+На хосте без Docker (Linux с Node 26, pnpm 12 и заранее заполненным `APP_PNPM_STORE`) серии запускаются так:
+
+```bash
+PYTHONPATH=/tmp/snap-base uv run --frozen python scripts/run_live_suite.py \
+  --cases evals/corpus/tuning.json --snapshot-dir /tmp/snap-base --agent-version 329502db... \
+  --out var/exp/base --repeats 3 --concurrency 3
+```
+
+Скрипт подменяет только пакет кода агента из снимка, а грейдер и раннер (`evals.py`) оставляет одной и той же версии для обеих сторон (`graderHash` совпадает). Для эксперимента 2 дополнительно передаётся `--config-json` с полным текстом `system` из `evals/experiments/exp2-candidate-config.json` (этот файл использовался в наших сериях через аргумент `{"system": "..."}`).
+
+## Корпус, артефакты и отчёты
+
+- Корпус и разметка: `evals/README.md`, `evals/corpus/manifest.json`, `evals/corpus/tuning.json`, `negative.json`, `heldout.json`, `scenarios.json`, разметка отдельно в `evals/labels/`.
+- Предварительная регистрация гипотез: `evals/experiments/HYPOTHESES.md` (коммит `22713f925fdfc3261b1ed3fb21d3123e11328141` до старта серий).
+- Отчёты и результаты:
+  - `reports/baseline.md` и `evals/results/baseline-*.json` — базовая версия и живые проходы до экспериментов.
+  - `reports/grader-acceptance.md` и `evals/results/grader-acceptance.json` — таблица принятия правильных и испорченных результатов грейдером.
+  - `evals/results/corpus-checks.md` / `.json` и `evals/results/runs/` — проверка повторов события, регрессии после запуска исправления, недоступного источника, бюджета и кандидата с побочной поломкой.
+  - `reports/judge-calibration.md` и `evals/judge/` — рубрика, слепая ручная разметка, оценки судьи и решение о его применимости.
+  - `reports/experiments.md` и `evals/results/comparisons.json` — два парных эксперимента, интервалы неопределённости, затраты, решение и однократная проверка на отложенной части.
+  - `reports/final.md` — итоговая сводка всей работы, версий, живых ссылок и нерешённых случаев.
+
 ---
 
 <details>

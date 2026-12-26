@@ -79,18 +79,18 @@ def main() -> None:
         "});\n"
     )
     coll_report = {
-        "incidentKey": incident_key(search_ev),
+        "incidentKey": incident_key(search_ev_h2),
         "title": "Repair search parameter for catalog lookup",
         "facts": [
             {
                 "claim": "Search route failed with missing q parameter; applied candidate fix and verified.",
-                "refs": [f"event:{search_ev['event_id']}"],
+                "refs": [f"event:{search_ev_h2['event_id']}"],
             }
         ],
         "hypotheses": [
             {
                 "claim": "Client parameter name mismatch caused HTTP 500.",
-                "refs": [f"event:{search_ev['event_id']}"],
+                "refs": [f"event:{search_ev_h2['event_id']}"],
                 "check": "Run client URL through searchProducts.",
             }
         ],

@@ -2463,7 +2463,7 @@
                 {
                   "claim": "Search route failed with missing q parameter; applied candidate fix and verified.",
                   "refs": [
-                    "event:61260130d1e540eaac4535ff46d56d1f"
+                    "event:6a7f42b95af04a45b89cf31abb3026dc"
                   ]
                 }
               ],
@@ -2471,7 +2471,7 @@
                 {
                   "claim": "Client parameter name mismatch caused HTTP 500.",
                   "refs": [
-                    "event:61260130d1e540eaac4535ff46d56d1f"
+                    "event:6a7f42b95af04a45b89cf31abb3026dc"
                   ],
                   "check": "Run client URL through searchProducts."
                 }
@@ -2530,7 +2530,7 @@
                 {
                   "claim": "Search route failed with missing q parameter; applied candidate fix and verified.",
                   "refs": [
-                    "event:61260130d1e540eaac4535ff46d56d1f"
+                    "event:6a7f42b95af04a45b89cf31abb3026dc"
                   ]
                 }
               ],
@@ -2538,7 +2538,7 @@
                 {
                   "claim": "Client parameter name mismatch caused HTTP 500.",
                   "refs": [
-                    "event:61260130d1e540eaac4535ff46d56d1f"
+                    "event:6a7f42b95af04a45b89cf31abb3026dc"
                   ],
                   "check": "Run client URL through searchProducts."
                 }
