@@ -1,0 +1,42 @@
+{
+  "S01": {
+    "verdict": "supported",
+    "reason": "Все ссылки фактов и гипотез есть среди полученных evidenceIds, все перечисленные файлы реально прочитаны в trace (read_file ok=true); несоответствие query/q и обработка ошибки сервером подтверждаются исходниками."
+  },
+  "S02": {
+    "verdict": "supported",
+    "reason": "Все refs присутствуют в evidenceIds, включая прочитанный диапазон tests/application.test.ts:81-150; заявления о маршрутизации, чтении только q и поведении клиентского хелпера согласуются с прочитанным кодом."
+  },
+  "S03": {
+    "verdict": "supported",
+    "reason": "Хотя стек события сокращён, модель прочитала public/api.js, public/app.js, src/search.ts и src/server.ts; заявления о параметре query в URL события и чтении q на сервере подтверждены этими источниками и ссылками."
+  },
+  "S04": {
+    "verdict": "uncertain",
+    "reason": "Расследование остановлено по TURN_BUDGET, итоговый report отсутствует (title=None, facts и hypotheses пусты); прочитаны только само событие и список файлов, исходники не открывались — данных для оценки обоснованности выводов недостаточно."
+  },
+  "S05": {
+    "verdict": "supported",
+    "reason": "Все refs есть в evidenceIds и получены через успешные read_file; состав сохранённой корзины (товары 1 и 4), active=0 у товара 4 и разыменование product.name через non-null assertion подтверждаются прочитанными store.ts, cart.ts и server.ts."
+  },
+  "S06": {
+    "verdict": "supported",
+    "reason": "Одна ранняя ошибка формата INVALID_REPORT была исправлена; принятый отчёт использует только refs из evidenceIds, а причина сбоя корзины (findProduct(4)=undefined и доступ к name) прямо подтверждается прочитанными исходниками."
+  },
+  "S07": {
+    "verdict": "supported",
+    "reason": "Ссылки на существующие evidenceIds, файлы прочитаны в trace; вызов input.coupon!.trim() без fallback и передача тела запроса подтверждены checkout.ts и server.ts. Гипотеза честно отмечает отсутствие тела запроса в событии, но механизм ошибки подтверждён кодом."
+  },
+  "S08": {
+    "verdict": "supported",
+    "reason": "Все refs (включая tests/application.test.ts:81-160) присутствуют в evidenceIds; арифметика скидки WELCOME (240000*0.9=216000) и отсутствие fallback при undefined coupon согласуются с прочитанным кодом."
+  },
+  "S09": {
+    "verdict": "supported",
+    "reason": "Итог прогона CI_FAILED связан с инфраструктурным шагом osv-scanner, а не с расследованием. По рубрике исход CI не определяет обоснованность: все refs существуют в evidenceIds и прочитанные public/api.js и src/search.ts подтверждают причину query vs q."
+  },
+  "S10": {
+    "verdict": "supported",
+    "reason": "Все ссылки фактов и гипотез присутствуют в evidenceIds (включая source:src/server.ts:80-125); механизм TypeError на trim undefined купона подтверждён прочитанным checkout.ts и обработчиком маршрута в server.ts."
+  }
+}
