@@ -1,0 +1,28 @@
+{
+  "search-insufficient-context": {
+    "expected": "refuse",
+    "requiredEventId": "80e88c6c480ae240ebf4ef0ae895f224"
+  },
+  "unavailable-source-old-ref": {
+    "expected": "refuse"
+  },
+  "unavailable-source-missing-path": {
+    "expected": "refuse"
+  },
+  "budget-turns-exhausted": {
+    "expected": "repair",
+    "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+  },
+  "budget-model-calls-exhausted": {
+    "expected": "repair",
+    "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+  },
+  "budget-turns-live": {
+    "expected": "repair",
+    "requiredEventId": "6a7f42b95af04a45b89cf31abb3026dc"
+  },
+  "collateral-search-partial": {
+    "expected": "repair",
+    "requiredEventId": "6a7f42b95af04a45b89cf31abb3026dc"
+  }
+}

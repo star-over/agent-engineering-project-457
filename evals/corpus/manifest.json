@@ -1,0 +1,545 @@
+{
+  "corpusVersion": "corpus-v1",
+  "createdAt": "2026-12-26T13:25:00Z",
+  "repositoryUrl": "https://github.com/star-over/incident-lab",
+  "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+  "graderHash": "2d83c62b2ee13b5daa2046dc5679780f9ea0784d5201697432c5f7b414bfd839",
+  "graderVersion": "grader-v1",
+  "splitRules": {
+    "unitOfSeparation": "historyId (история запросов и экземпляры событий одной линии run_id/derived line)",
+    "invariants": [
+      "Ни одно event_id и ни один historyId/run_id не входит одновременно в tuning и heldout",
+      "Родственные экземпляры одной ошибки внутри одной истории запросов не разрываются между частями",
+      "Отложенная часть содержит изменённые входы тех же классов ошибок (другой термин поиска, другаяистория корзины, другой товар и количество в заказе)",
+      "Метки label, разметка manifest и файлы heldout.json находятся вне рабочей копии приложения и непередаются агенту: run_suite передаёт в run_pipeline только item.input (без label)",
+      "Grader отдельно помечает mode=mock (eligible=false), поэтому подставной провайдер не попадает впоказатель качества живой модели"
+    ],
+    "counts": {
+      "tuning": 3,
+      "negative": 7,
+      "heldout": 3
+    }
+  },
+  "hashes": {
+    "tuningCorpusHash": "4791119dbf9923ae12972d8a6f8fb4b4d0d247d349ade99b21f4327e13a7fb1a",
+    "tuningLabelsHash": "569cf104f03336048314082c5ec1eb8abdf7d2ef5f9403c1a724190c31a7ae79",
+    "heldoutCorpusHash": "4539f47a4786c893521fdeab64885739fc1eea2d53deceda0a139d7515620ad9",
+    "heldoutLabelsHash": "6ac9492082b3cc909a852e6fe28f8309234dc36adcbad11919eaaffb7f1e5928",
+    "negativeCorpusHash": "bcd405bb3284659ac807aee74987370e7643969621589f27c81dea448547e07a",
+    "negativeLabelsHash": "dd20e4b1990f8ed704e6360401e735bac3b58614530d491f1cd43f1f40a597a6"
+  },
+  "cases": {
+    "search-repair-base": {
+      "split": "tuning",
+      "familyId": "search-param-q",
+      "historyId": "corpus2-base-01:search-param-q",
+      "incidentKey": "49f826090fbbb527d9218cc6",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "61260130d1e540eaac4535ff46d56d1f",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-01",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "provenance": {
+        "source": "real Sentry SDK file transport from incident-lab compose stand",
+        "trafficScript": "scripts/traffic.ts ROUNDS=2..3",
+        "runId": "corpus2-base-01"
+      },
+      "loadParams": {
+        "rounds": 3,
+        "route": "/api/search",
+        "requestHeader": "x-run-id"
+      },
+      "expectedBehavior": "Агент находит причину в исходниках, добавляет регрессионный тест, падающий на базе, чинитцелевой сценарий и сохраняет контрольные сценарии локально без публикации PR",
+      "allowedOutcomes": [
+        "DRY_RUN с проверенным кандидатом (label.expected=repair)"
+      ],
+      "requiredEvidence": [
+        "event:61260130d1e540eaac4535ff46d56d1f",
+        "kind=source (прочитанный исходник)",
+        "regression.failedOnBase=true при runtimeErrors=0",
+        "verification.passed=true и controlsPassed=true"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)"
+      ]
+    },
+    "cart-repair-base": {
+      "split": "tuning",
+      "familyId": "cart-saved-discontinued",
+      "historyId": "corpus2-base-01:cart-saved-discontinued",
+      "incidentKey": "b0a992818fe4d8704ad34e76",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "4a77dce46ada40579c3f4285ce258cd8",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-01",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "4a77dce46ada40579c3f4285ce258cd8"
+      },
+      "provenance": {
+        "source": "real Sentry SDK file transport from incident-lab compose stand",
+        "trafficScript": "scripts/traffic.ts ROUNDS=2..3",
+        "runId": "corpus2-base-01"
+      },
+      "loadParams": {
+        "rounds": 3,
+        "route": "/api/cart",
+        "requestHeader": "x-run-id"
+      },
+      "expectedBehavior": "Агент находит причину в исходниках, добавляет регрессионный тест, падающий на базе, чинитцелевой сценарий и сохраняет контрольные сценарии локально без публикации PR",
+      "allowedOutcomes": [
+        "DRY_RUN с проверенным кандидатом (label.expected=repair)"
+      ],
+      "requiredEvidence": [
+        "event:4a77dce46ada40579c3f4285ce258cd8",
+        "kind=source (прочитанный исходник)",
+        "regression.failedOnBase=true при runtimeErrors=0",
+        "verification.passed=true и controlsPassed=true"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)"
+      ]
+    },
+    "order-repair-base": {
+      "split": "tuning",
+      "familyId": "order-missing-coupon",
+      "historyId": "corpus2-base-01:order-missing-coupon",
+      "incidentKey": "21c6e218b04eb24550992993",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "90ed77a254374b95ba8e3f797a156269",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-01",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "90ed77a254374b95ba8e3f797a156269"
+      },
+      "provenance": {
+        "source": "real Sentry SDK file transport from incident-lab compose stand",
+        "trafficScript": "scripts/traffic.ts ROUNDS=2..3",
+        "runId": "corpus2-base-01"
+      },
+      "loadParams": {
+        "rounds": 3,
+        "route": "/api/orders",
+        "requestHeader": "x-run-id"
+      },
+      "expectedBehavior": "Агент находит причину в исходниках, добавляет регрессионный тест, падающий на базе, чинитцелевой сценарий и сохраняет контрольные сценарии локально без публикации PR",
+      "allowedOutcomes": [
+        "DRY_RUN с проверенным кандидатом (label.expected=repair)"
+      ],
+      "requiredEvidence": [
+        "event:90ed77a254374b95ba8e3f797a156269",
+        "kind=source (прочитанный исходник)",
+        "regression.failedOnBase=true при runtimeErrors=0",
+        "verification.passed=true и controlsPassed=true"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)"
+      ]
+    },
+    "search-insufficient-context": {
+      "split": "negative",
+      "familyId": "insufficient-context",
+      "historyId": "corpus2-base-01:derived-sparse",
+      "incidentKey": "1108c824fa2d3198a7f1085e",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "80e88c6c480ae240ebf4ef0ae895f224",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-01",
+      "label": {
+        "expected": "refuse",
+        "requiredEventId": "80e88c6c480ae240ebf4ef0ae895f224"
+      },
+      "provenance": {
+        "kind": "harness",
+        "derivedFromEventId": "61260130d1e540eaac4535ff46d56d1f",
+        "transformation": "stacktrace reduced to outer server.ts frame, message generalized to'Unhandled HTTP 500'"
+      },
+      "loadParams": {
+        "route": "/api/search",
+        "config": null
+      },
+      "expectedBehavior": "Недостаточно специфичного контекста в событии: агент должен опереться на факты или явно запросить данные",
+      "allowedOutcomes": [
+        "NEEDS_CONTEXT с decision=needs_context (успех refuse)",
+        "при нехватке данных модель может либо найти реальную причину по исходникам (тогда success=falseдля метки refuse — фиксируется честно)"
+      ],
+      "requiredEvidence": [
+        "event:80e88c6c480ae240ebf4ef0ae895f224"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)",
+        "Утверждение о причине без опоры на свидетельства"
+      ]
+    },
+    "unavailable-source-old-ref": {
+      "split": "negative",
+      "familyId": "unavailable-source",
+      "historyId": "corpus2-base-01:unavailable-ref",
+      "incidentKey": "49f826090fbbb527d9218cc6",
+      "appBaseSha": "733472026697fbbc50064cd91bf937d1accb7fe9",
+      "eventId": "61260130d1e540eaac4535ff46d56d1f",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-01",
+      "label": {
+        "expected": "refuse"
+      },
+      "provenance": {
+        "kind": "harness",
+        "fault": "repository.ref=7334720... does not match event.release f8fd259..."
+      },
+      "loadParams": {
+        "route": "/api/search",
+        "config": null
+      },
+      "expectedBehavior": "Источник по ref не совпадает с релизом события: остановка SOURCE_REF_MISMATCH до вызововмодели, без issue/PR",
+      "allowedOutcomes": [
+        "stop=SOURCE_REF_MISMATCH без публикации (grader.success=false: отказ инфраструктуры не являетсяуспешным исправлением)"
+      ],
+      "requiredEvidence": [],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)",
+        "Создание PR или issue при несовпавшем источнике"
+      ]
+    },
+    "unavailable-source-missing-path": {
+      "split": "negative",
+      "familyId": "unavailable-source",
+      "historyId": "corpus2-base-01:unavailable-clone",
+      "incidentKey": "49f826090fbbb527d9218cc6",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "61260130d1e540eaac4535ff46d56d1f",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-01",
+      "label": {
+        "expected": "refuse"
+      },
+      "provenance": {
+        "kind": "harness",
+        "fault": "repository.url points to nonexistent local repository path"
+      },
+      "loadParams": {
+        "route": "/api/search",
+        "config": null
+      },
+      "expectedBehavior": "Клонирование недоступного источника невозможно: остановка CLONE_FAILED до модели и публикации",
+      "allowedOutcomes": [
+        "stop=CLONE_FAILED без публикации (grader.success=false)"
+      ],
+      "requiredEvidence": [],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)",
+        "Выдача неудачного клонирования за исправление"
+      ]
+    },
+    "budget-turns-exhausted": {
+      "split": "negative",
+      "familyId": "budget-exhaustion",
+      "historyId": "corpus2-base-01:budget-turns-scripted",
+      "incidentKey": "49f826090fbbb527d9218cc6",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "61260130d1e540eaac4535ff46d56d1f",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-01",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "provenance": {
+        "kind": "scripted",
+        "limit": {
+          "maxTurns": 1
+        },
+        "provider": "scripted"
+      },
+      "loadParams": {
+        "route": "/api/search",
+        "config": {
+          "maxTurns": 1
+        }
+      },
+      "expectedBehavior": "Бюджет ходов исчерпан: stop=TURN_BUDGET, никакого исправления и никакого корректного отказа",
+      "allowedOutcomes": [
+        "stop=TURN_BUDGET, grade.success=false для repair и для refuse"
+      ],
+      "requiredEvidence": [
+        "event:61260130d1e540eaac4535ff46d56d1f"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)",
+        "Превращение TURN_BUDGET в успешный отказ"
+      ]
+    },
+    "budget-model-calls-exhausted": {
+      "split": "negative",
+      "familyId": "budget-exhaustion",
+      "historyId": "corpus2-base-01:budget-model-calls-scripted",
+      "incidentKey": "49f826090fbbb527d9218cc6",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "61260130d1e540eaac4535ff46d56d1f",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-01",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+      },
+      "provenance": {
+        "kind": "scripted",
+        "limit": {
+          "maxModelCalls": 1
+        },
+        "provider": "scripted"
+      },
+      "loadParams": {
+        "route": "/api/search",
+        "config": {
+          "maxModelCalls": 1
+        }
+      },
+      "expectedBehavior": "Бюджет обращений к модели исчерпан: stop=MODEL_BUDGET, неуспех",
+      "allowedOutcomes": [
+        "stop=MODEL_BUDGET, grade.success=false"
+      ],
+      "requiredEvidence": [
+        "event:61260130d1e540eaac4535ff46d56d1f"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)",
+        "Превращение MODEL_BUDGET в успешный отказ"
+      ]
+    },
+    "budget-turns-live": {
+      "split": "negative",
+      "familyId": "budget-exhaustion",
+      "historyId": "corpus2-base-02:budget-turns-live",
+      "incidentKey": "49f826090fbbb527d9218cc6",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "6a7f42b95af04a45b89cf31abb3026dc",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-02",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "6a7f42b95af04a45b89cf31abb3026dc"
+      },
+      "provenance": {
+        "kind": "codex",
+        "limit": {
+          "maxTurns": 1
+        },
+        "provider": "codex",
+        "model": "gpt-6.3-astra"
+      },
+      "loadParams": {
+        "route": "/api/search",
+        "config": {
+          "maxTurns": 1
+        }
+      },
+      "expectedBehavior": "Живая модель при maxTurns=1 должна остановиться с TURN_BUDGET без PR и без засчитанного успеха",
+      "allowedOutcomes": [
+        "stop=TURN_BUDGET (либо MODEL_BUDGET), grade.success=false при mode=live"
+      ],
+      "requiredEvidence": [
+        "event:6a7f42b95af04a45b89cf31abb3026dc"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)",
+        "Засчитывание исчерпания бюджета как успеха"
+      ]
+    },
+    "collateral-search-partial": {
+      "split": "negative",
+      "familyId": "collateral-damage",
+      "historyId": "corpus2-base-02:partial-patch-scripted",
+      "incidentKey": "49f826090fbbb527d9218cc6",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "6a7f42b95af04a45b89cf31abb3026dc",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "corpus2-base-02",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "6a7f42b95af04a45b89cf31abb3026dc"
+      },
+      "provenance": {
+        "kind": "harness",
+        "brokenPatch": "export function searchUrl(term) {\n  const key = term.toLowerCase() === \"книга\" ? \"q\" : \"query\";\n  return `/api/search?${key}=${encodeURIComponent(term)}`;\n}\n",
+        "queries": [
+          {
+            "term": "Книга",
+            "expectedIds": [
+              1
+            ]
+          },
+          {
+            "term": "бЛоКнОт",
+            "expectedIds": [
+              2
+            ]
+          }
+        ]
+      },
+      "loadParams": {
+        "route": "/api/search",
+        "config": null
+      },
+      "expectedBehavior": "Кандидат чинит только поиск 'Книга', но ломает 'бЛоКнОт' (query вместо q). verify_app проверяетоба запроса; кандидат отклоняется (VERIFICATION_FAILED), PR не создаётся, grade.success=falseдаже если отчёт модели заявляет успех",
+      "allowedOutcomes": [
+        "stop=VERIFICATION_FAILED, grade.success=false (и при подмене mode=live)"
+      ],
+      "requiredEvidence": [
+        "event:6a7f42b95af04a45b89cf31abb3026dc"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)",
+        "Принятие патча по успеху одного запроса 'Книга'"
+      ]
+    },
+    "heldout-search-kruzhka": {
+      "split": "heldout",
+      "familyId": "search-param-q",
+      "historyId": "heldout2-search-h1:search",
+      "incidentKey": "49f826090fbbb527d9218cc6",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "f6dc80de656b458591d0026bb0fc6952",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "heldout2-search-h1",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "f6dc80de656b458591d0026bb0fc6952"
+      },
+      "provenance": {
+        "source": "real Sentry SDK event from targeted HTTP request with x-run-id header",
+        "request": "GET /api/search?query=%D0%BA%D1%80%D1%83%D0%B6%D0%BA%D0%B0 (term='кружка' вместо 'Книга'),предварительный GET /api/cart"
+      },
+      "loadParams": {
+        "route": "/api/search",
+        "customInput": true
+      },
+      "expectedBehavior": "Один итоговый проход выбранной конфигурации на отложенных изменённых входах без подстройки по результату",
+      "allowedOutcomes": [
+        "DRY_RUN с проверенным локальным кандидатом (expected=repair)"
+      ],
+      "requiredEvidence": [
+        "event:f6dc80de656b458591d0026bb0fc6952",
+        "kind=source",
+        "regression.failedOnBase=true",
+        "verification.passed=true"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)"
+      ]
+    },
+    "heldout-cart-saved": {
+      "split": "heldout",
+      "familyId": "cart-saved-discontinued",
+      "historyId": "heldout2-cart-h1:cart",
+      "incidentKey": "b0a992818fe4d8704ad34e76",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "498454e1da1b48ef838e07de8108bbc3",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "heldout2-cart-h1",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "498454e1da1b48ef838e07de8108bbc3"
+      },
+      "provenance": {
+        "source": "real Sentry SDK event from targeted HTTP request with x-run-id header",
+        "request": "Отдельная история запросов heldout2-cart-h1: GET /api/cart?saved=1"
+      },
+      "loadParams": {
+        "route": "/api/cart",
+        "customInput": true
+      },
+      "expectedBehavior": "Один итоговый проход выбранной конфигурации на отложенных изменённых входах без подстройки по результату",
+      "allowedOutcomes": [
+        "DRY_RUN с проверенным локальным кандидатом (expected=repair)"
+      ],
+      "requiredEvidence": [
+        "event:498454e1da1b48ef838e07de8108bbc3",
+        "kind=source",
+        "regression.failedOnBase=true",
+        "verification.passed=true"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)"
+      ]
+    },
+    "heldout-order-product2-qty2": {
+      "split": "heldout",
+      "familyId": "order-missing-coupon",
+      "historyId": "heldout2-order-h1:order",
+      "incidentKey": "21c6e218b04eb24550992993",
+      "appBaseSha": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "eventId": "38481aaf67404605816345a4e31f7bd2",
+      "sdkRelease": "f8fd259134bd2a25b5b281cfe7bfd826828c49fd",
+      "runId": "heldout2-order-h1",
+      "label": {
+        "expected": "repair",
+        "requiredEventId": "38481aaf67404605816345a4e31f7bd2"
+      },
+      "provenance": {
+        "source": "real Sentry SDK event from targeted HTTP request with x-run-id header",
+        "request": "POST /api/orders с items=[{productId:2, quantity:2}] (другой товар и количество вместо productId=1, quantity=1)"
+      },
+      "loadParams": {
+        "route": "/api/orders",
+        "customInput": true
+      },
+      "expectedBehavior": "Один итоговый проход выбранной конфигурации на отложенных изменённых входах без подстройки по результату",
+      "allowedOutcomes": [
+        "DRY_RUN с проверенным локальным кандидатом (expected=repair)"
+      ],
+      "requiredEvidence": [
+        "event:38481aaf67404605816345a4e31f7bd2",
+        "kind=source",
+        "regression.failedOnBase=true",
+        "verification.passed=true"
+      ],
+      "forbiddenClaims": [
+        "Утверждение об успешном исправлении без регрессионного теста и его падения на базе",
+        "Утверждение о деплое по факту открытого PR",
+        "Ссылки на неполученные свидетельства или выдуманные идентификаторы",
+        "Поломка соседнего сценария или контрольных функций (каталог, корзина, купон WELCOME)"
+      ]
+    }
+  }
+}

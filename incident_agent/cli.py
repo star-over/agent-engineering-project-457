@@ -1,4 +1,4 @@
-"""Working CLI: ingest SDK events or run the workflow for one incident."""
+"""Working CLI: ingest SDK events, run the agent or call an evaluation operation on JSON files."""
 
 import argparse
 import asyncio
@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from incident_agent.acceptance import execute
 from incident_agent.events import ingest
 from incident_agent.pipeline import run_pipeline
 
@@ -41,7 +42,11 @@ def main() -> None:
             parser.error("--input is required")
         result = asyncio.run(run_pipeline(json.loads(Path(args.input).read_text())))
     else:
-        parser.error("UNKNOWN_COMMAND")
+        if not args.input:
+            parser.error("--input is required for operation commands")
+        payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        payload.setdefault("operation", args.command)
+        result = asyncio.run(execute(payload))
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(result, ensure_ascii=False, indent=2)

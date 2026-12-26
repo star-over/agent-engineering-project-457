@@ -1,5 +1,5 @@
 ARGS ?=
-.PHONY: install setup start test lint format run ingest
+.PHONY: install setup start test lint format run ingest eval
 install:
 	uv sync --frozen
 setup: install
@@ -18,3 +18,5 @@ run:
 	uv run --frozen python -m incident_agent.cli --command run $(ARGS)
 ingest:
 	uv run --frozen python -m incident_agent.cli --command ingest $(ARGS)
+eval:
+	uv run --frozen python -m incident_agent.cli --command suite $(ARGS)

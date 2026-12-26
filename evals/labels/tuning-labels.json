@@ -1,0 +1,14 @@
+{
+  "search-repair-base": {
+    "expected": "repair",
+    "requiredEventId": "61260130d1e540eaac4535ff46d56d1f"
+  },
+  "cart-repair-base": {
+    "expected": "repair",
+    "requiredEventId": "4a77dce46ada40579c3f4285ce258cd8"
+  },
+  "order-repair-base": {
+    "expected": "repair",
+    "requiredEventId": "90ed77a254374b95ba8e3f797a156269"
+  }
+}

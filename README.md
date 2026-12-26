@@ -10,8 +10,20 @@
 - Репозиторий первого проекта: https://github.com/star-over/agent-engineering-project-453
 - Перенесённый коммит: `b2b69773635c1be0316cd15785eeeb72dc15065f` (дерево `864c1e558a314948ee33b77de62db457915a1865`). Перенесены отслеживаемые файлы агента через экспорт содержимого; `.git/`, окружения, кэши, `var/` и ключи не переносились. Исторический контракт первого проекта сохранён в `docs/agent-contract-v1.md`, контракт второго проекта остаётся в `docs/contracts.md` без изменений.
 - Приложение для опытов: https://github.com/star-over/incident-lab (шаблон [hexlet-components/incident-lab](https://github.com/hexlet-components/incident-lab)).
-- Базовый SHA приложения с воспроизводимыми ошибками и актуальным CI (`betterleaks 2`): `4991153de987d39a091e79a7031c37eb010951b4`.
-- SHA базового коммита переноса (до экспериментов с конфигурацией агента): фиксируется в разделе «Версии» после коммита переноса.
+- SHA базового коммита переноса (до экспериментов и изменений поведения агента): `329502db4d1c8ed37fb22d8a73390bf7dfc71117`.
+- Базовый SHA приложения с воспроизводимыми ошибками и зелёным CI: `f8fd259134bd2a25b5b281cfe7bfd826828c49fd` (шаблонное дерево исходного кода приложения совпадает с `7334720`/`4991153`; два коммита в `main` репозитория приложения обновили только команду `betterleaks` в CI и lock-файл транзитивных зависимостей от свежих CVE `osv-scanner`).
+
+### Проверка базовой версии на живой модели `gpt-6.3-astra`
+
+- Локальный проход `dryRun=true` (без GitHub issue/PR): итог `DRY_RUN`, проверенное локальное дерево `4ef653b4c11337183b54bd7c50974f3cd3fa42ec`, `verification.release == localCommitSha`, `regression.failedOnBase=true`, контрольные проверки пройдены. Запись сохранена в `evals/results/baseline-dry-run.json`, грейдер выдаёт `success=true` для `expected=repair`.
+- Отдельный живой проход публикации: `stop=PR_OPENED`, `ciStatus=success`.
+  - Issue: https://github.com/star-over/incident-lab/issues/4
+  - PR: https://github.com/star-over/incident-lab/pull/5
+  - CI: https://github.com/star-over/incident-lab/actions/runs/51953683189/job/160630990824
+  - Проверенный локальный коммит `localCommitSha` (`verification.release`): `171c03335793f093cc6e53439155339316200a43`
+  - Опубликованный коммит `commitSha` (`publication.commitSha`): `4856811e19ac09814b65101a6112434a90acb0d3` (отличается от локального из-за создания коммита через Git Database API)
+  - Дерево `treeSha` (совпадает локальное, в `publication.treeSha` и записано в PR): `01df2ff32dd08bb868194f6a624bf7eb8eae6499`
+  - Полный результат: `evals/results/baseline-live-run.json`.
 
 ## Стек и модель
 

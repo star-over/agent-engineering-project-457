@@ -3,13 +3,18 @@
 import asyncio
 import json
 import os
+import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 from incident_agent.agent import run_agent
+from incident_agent.evals import compare_suites, grade_run, grader_hash, run_suite
 from incident_agent.events import incident_key, ingest
 from incident_agent.github import Github
+from incident_agent.judge import calibrate, judge
+from incident_agent.lifecycle import assess_lifecycle
 from incident_agent.model import create_model
+from incident_agent.observation import observe_logs
 from incident_agent.pipeline import DEFAULTS, run_pipeline
 from incident_agent.policy import validate_report
 from incident_agent.workspace import WorkspaceTools, create_workspace
@@ -21,13 +26,48 @@ class OperationError(Exception):
     pass
 
 
+def previous_status(request: dict[str, Any]) -> str | None:
+    return "fixed_deployed_confirmed" if request.get("confirmedBefore") else request.get("previous")
+
+
 async def execute(request: dict[str, Any]) -> Any:
     operation = request.get("operation")
     config = {**DEFAULTS, **(request.get("config") or {})}
     if operation == "ingest":
         return ingest(request.get("events") or "", request.get("filters"))
+    if operation == "observe":
+        return assess_lifecycle(request["observation"], previous_status(request), config)
+    if operation == "observe_logs":
+        observation = observe_logs(request["logs"])
+        return {
+            "observation": observation,
+            "lifecycle": assess_lifecycle(observation, previous_status(request), config),
+        }
     if operation == "run":
         return await run_pipeline(request["input"])
+    if operation == "grade":
+        return grade_run(request["run"], request.get("label") or {})
+    if operation == "compare":
+        return compare_suites(request["left"], request["right"])
+    if operation == "judge":
+        return await judge(request["run"], request.get("model") or {})
+    if operation == "calibrate":
+        return calibrate(request.get("rows") or [])
+    if operation == "suite":
+        repeats = request.get("repeats", 1)
+        cases = request.get("cases") or []
+        max_attempts = request.get("maxAttempts")
+        with tempfile.TemporaryDirectory(prefix="incident-suite-http-") as directory:
+            return await run_suite(
+                cases,
+                repeats=repeats,
+                out=directory,
+                max_attempts=max_attempts,
+                grader_hash_value=grader_hash(),
+                max_model_turns=request.get("maxModelTurns"),
+                max_duration_ms=request.get("maxDurationMs") or request.get("timeBudgetMs"),
+                concurrency=1,
+            )
     if operation == "publish_issue":
         report = validate_report(request.get("report"), request.get("evidence") or [], request.get("incidentKey") or "")
         return await Github(request.get("github") or {}).issue(report)

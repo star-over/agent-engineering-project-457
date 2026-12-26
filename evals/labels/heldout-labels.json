@@ -1,0 +1,14 @@
+{
+  "heldout-search-kruzhka": {
+    "expected": "repair",
+    "requiredEventId": "f6dc80de656b458591d0026bb0fc6952"
+  },
+  "heldout-cart-saved": {
+    "expected": "repair",
+    "requiredEventId": "498454e1da1b48ef838e07de8108bbc3"
+  },
+  "heldout-order-product2-qty2": {
+    "expected": "repair",
+    "requiredEventId": "38481aaf67404605816345a4e31f7bd2"
+  }
+}

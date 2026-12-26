@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 import os
@@ -289,43 +290,66 @@ class CodexResponsesModel(SdkModel):
             headers["chatgpt-account-id"] = account_id
 
         timeout = httpx.Timeout(connect=20.0, read=240.0, write=30.0, pool=30.0)
-        items_by_key: dict[str, dict[str, Any]] = {}
-        order: list[str] = []
-        completed_response: dict[str, Any] = {}
-        async with (
-            httpx.AsyncClient(timeout=timeout) as client,
-            client.stream("POST", f"{self.base_url}/responses", json=body, headers=headers) as response,
-        ):
-            if response.status_code != 200:
-                raw = (await response.aread()).decode("utf-8", errors="replace")[:400]
-                print(f"Codex backend HTTP {response.status_code}: {raw}", file=sys.stderr)
-                raise RunStop(f"CODEX_HTTP_{response.status_code}")
-            async for line in response.aiter_lines():
-                if not line.startswith("data:"):
-                    continue
-                payload_text = line[5:].strip()
-                if not payload_text or payload_text == "[DONE]":
-                    continue
-                try:
-                    event: dict[str, Any] = json.loads(payload_text)
-                except ValueError:
-                    continue
-                event_type = event.get("type")
-                if event_type == "response.output_item.done":
-                    item = event.get("item") or {}
-                    item_type = item.get("type")
-                    if item_type not in ("function_call", "message"):
-                        continue
-                    key = str(item.get("call_id") or item.get("id") or uuid.uuid4().hex)
-                    if key not in items_by_key:
-                        items_by_key[key] = item
-                        order.append(key)
-                elif event_type == "response.completed":
-                    completed_response = event.get("response") or {}
-                elif event_type in ("response.failed", "response.incomplete"):
-                    reason = json.dumps(event.get("response") or {}, ensure_ascii=False)[:300]
-                    print(f"Codex response failed: {reason}", file=sys.stderr)
-                    raise RunStop("CODEX_RESPONSE_FAILED")
+        for attempt in range(5):
+            items_by_key: dict[str, dict[str, Any]] = {}
+            order: list[str] = []
+            completed_response: dict[str, Any] = {}
+            delay_s = 0.0
+            try:
+                async with (
+                    httpx.AsyncClient(timeout=timeout) as client,
+                    client.stream("POST", f"{self.base_url}/responses", json=body, headers=headers) as response,
+                ):
+                    if response.status_code != 200:
+                        raw = (await response.aread()).decode("utf-8", errors="replace")[:400]
+                        print(f"Codex backend HTTP {response.status_code}: {raw}", file=sys.stderr)
+                        if response.status_code == 429 or response.status_code >= 500:
+                            if attempt < 4:
+                                retry_after = response.headers.get("retry-after")
+                                delay_s = (
+                                    float(retry_after)
+                                    if retry_after and retry_after.isdigit()
+                                    else min(45.0, 4.0 * (2**attempt))
+                                )
+                            else:
+                                raise RunStop(f"CODEX_HTTP_{response.status_code}")
+                        else:
+                            raise RunStop(f"CODEX_HTTP_{response.status_code}")
+                    else:
+                        async for line in response.aiter_lines():
+                            if not line.startswith("data:"):
+                                continue
+                            payload_text = line[5:].strip()
+                            if not payload_text or payload_text == "[DONE]":
+                                continue
+                            try:
+                                event: dict[str, Any] = json.loads(payload_text)
+                            except ValueError:
+                                continue
+                            event_type = event.get("type")
+                            if event_type == "response.output_item.done":
+                                item = event.get("item") or {}
+                                item_type = item.get("type")
+                                if item_type not in ("function_call", "message"):
+                                    continue
+                                key = str(item.get("call_id") or item.get("id") or uuid.uuid4().hex)
+                                if key not in items_by_key:
+                                    items_by_key[key] = item
+                                    order.append(key)
+                            elif event_type == "response.completed":
+                                completed_response = event.get("response") or {}
+                            elif event_type in ("response.failed", "response.incomplete"):
+                                reason = json.dumps(event.get("response") or {}, ensure_ascii=False)[:300]
+                                print(f"Codex response failed: {reason}", file=sys.stderr)
+                                raise RunStop("CODEX_RESPONSE_FAILED")
+            except httpx.TransportError as error:
+                if attempt == 4:
+                    raise RunStop("CODEX_TRANSPORT_ERROR") from error
+                delay_s = min(45.0, 4.0 * (2**attempt))
+            if not delay_s and order:
+                break
+            if delay_s:
+                await asyncio.sleep(delay_s)
 
         output: list[TResponseOutputItem] = []
         for key in order:
